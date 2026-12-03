@@ -16,7 +16,6 @@ vector<int> factorization(int n) {
     return res;
 }
 
-void inclusion_exclusion_principle(vector<int> prime_factor, function<void(int, int)> callback) {}
 signed main() {
     int n;
     cin >> n;
