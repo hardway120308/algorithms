@@ -39,12 +39,20 @@ def dfs(u, parent):
 
         dfs(v, u)
 
+        # dp[u][0] 代表u放一個guard的狀態，成本會是所有u的子節點v的最小成本和
         dp[u][0] += min(dp[v])
+        # dp[u][2] 代表U的父節點放一個Guard，所以成本必須加上V在子代裏面放一個的狀況
+        # 因爲u被u的父節點保護，所以v必須被它們的子節點保護
         dp[u][2] += dp[v][1]
 
+        # 找S = v這個子代放或不放Guard的最小成本
         best = min(dp[v][0], dp[v][1])
+        # 所有U的子代的S成本和
         total += best
 
+        # Extra代表至少需要一個子代有放Guard
+        # 如果有子代放了Guard的話，extra=0
+        # 如果沒有，那extra = dp[v][0] - dp[v][1]，先扣去放在v節點子代Guard的成本，再加上放v節點Guard的成本
         extra = min(extra, dp[v][0] - best)
 
     if extra != INF:

@@ -9,6 +9,7 @@ D = 0
 node = -1
 
 
+# find the farthest node of u
 def dfs(u: int, parent: int = -1, dist: int = 0):
     global D, node
     depths[u] = dist
