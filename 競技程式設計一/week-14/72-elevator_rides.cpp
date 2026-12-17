@@ -23,6 +23,7 @@ signed main() {
     for (int mask = 0; mask < (1 << n); mask++) {
         auto [cnt, cur] = dp[mask];
 
+        // 不同人
         for (int i = 0; i < n; i++) {
             // 已經載過
             if (mask & (1 << i)) {
