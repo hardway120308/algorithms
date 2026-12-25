@@ -1,64 +1,75 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-int target;
-int bucket[4];
+int M, target;
 vector<int> sticks;
+vector<char> failedMask;
 
-/// @brief  遞迴每個棒子，嘗試放入4個桶中
-/// @param idx 當前要放入的棒子編號
-/// @return 是否可以分到4個桶子都是target
-bool dfs(int idx) {
-    if (idx == (int)sticks.size()) {
-        // 檢查是否三個桶都裝滿
-        return bucket[0] == target && bucket[1] == target && bucket[2] == target && bucket[3] == target;
-    }
+// completed: 已填滿的桶數 (0 ~ 2)
+// curSum:    當前桶已累積的長度
+// startIdx:  本層從哪個索引開始選，避免桶內重複排列
+// mask:      已使用棒子的位元遮罩
+bool dfs(int completed, int curSum, int startIdx, int mask) {
+    if (completed == 3)
+        return true;
+    if (curSum == 0 && failedMask[mask])
+        return false;
 
-    int len = sticks[idx];
-    for (int i = 0; i < 4; i++) {
-        if (bucket[i] + len > target)
+    int prev = -1;
+    for (int i = startIdx; i < M; i++) {
+        if ((mask & (1 << i)) || sticks[i] == prev)
+            continue;
+        if (curSum + sticks[i] > target)
             continue;
 
-        // 剪枝：因爲桶和桶之間只有已經裝入長度的區別，所以如果這個桶和上一個桶有相同容量（我們確保了它遞增）就跳過
-        if (i > 0 && bucket[i] == bucket[i - 1])
-            continue;
+        int nextSum = curSum + sticks[i];
+        int nextMask = mask | (1 << i);
 
-        bucket[i] += len;
-        if (dfs(idx + 1))
+        bool ok = (nextSum == target) ? dfs(completed + 1, 0, 0, nextMask) : dfs(completed, nextSum, i + 1, nextMask);
+
+        if (ok)
             return true;
-        bucket[i] -= len;
 
-        // 剪枝：如果不能放入空桶，則這一根棒子不能放進去
-        if (bucket[i] == 0)
-            break;
+        prev = sticks[i];
+
+        if (curSum == 0 || nextSum == target) {
+            if (curSum == 0)
+                failedMask[mask] = 1;
+            return false;
+        }
     }
+
+    if (curSum == 0)
+        failedMask[mask] = 1;
     return false;
 }
 
 int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
     int N;
     cin >> N;
     while (N--) {
-        int M;
         cin >> M;
         sticks.assign(M, 0);
-        int sum = 0;
+        int sum = 0, maxLen = 0;
         for (int i = 0; i < M; i++) {
             cin >> sticks[i];
             sum += sticks[i];
+            maxLen = max(maxLen, sticks[i]);
         }
 
-        if (sum % 4 != 0) {
+        if (M < 4 || sum % 4 != 0 || maxLen > sum / 4) {
             cout << "no\n";
             continue;
         }
 
         target = sum / 4;
-
         sort(sticks.begin(), sticks.end(), greater<int>());
+        failedMask.assign(1 << M, 0);
 
-        memset(bucket, 0, sizeof(bucket));
-        cout << (dfs(0) ? "yes\n" : "no\n");
+        cout << (dfs(0, 0, 0, 0) ? "yes\n" : "no\n");
     }
     return 0;
 }

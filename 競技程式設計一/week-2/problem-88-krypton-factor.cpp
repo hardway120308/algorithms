@@ -3,39 +3,45 @@ using namespace std;
 
 string ans = "";
 bool found = false;
+
 bool check() {
-    queue<char> Q;
-    bool res = true;
-    Q.push(ans[0]);
-    for (int i = 1; i < ans.size(); i++) {
-        char c = ans[i];
-        if (Q.size() == 0) {
-            res = false;
-            break;
+    int n = ans.size();
+    // 在放入新字元之前，前 n - 1 個字元已確保沒有相鄰重複子字串
+    // 假設重複字串長度爲len
+    for (int len = 1; len * 2 <= n; len++) {
+        bool same = true;
+        for (int k = 0; k < len; k++) {
+            // 最後一個的後k字元 == 最後一個的後k字元再移動len長度
+            if (ans[n - 1 - k] != ans[n - 1 - k - len]) {
+                same = false;
+                break;
+            }
         }
-
-        char c_front = Q.front();
-
-        if (c_front == c) {
-            Q.pop();
-        } else {
-            Q.push(c);
-        }
+        if (same)
+            return false;
     }
-    cout << ans << " is " << res << endl;
-    return res;
+    return true;
 }
 
-void dfs(int i, int N, int L) {
+void dfs(int& i, int N, int L) {
     if (found)
         return;
     if (i == N) {
-        cout <<"ANS:"<< ans << '\n';
+        for (int k = 0; k < (int)ans.size(); k++) {
+            if (k > 0) {
+                if (k % 64 == 0)
+                    cout << '\n';
+                else if (k % 4 == 0)
+                    cout << ' ';
+            }
+            cout << ans[k];
+        }
+        cout << '\n' << ans.size() << '\n';
         found = true;
         return;
     }
 
-    for (int j = 0; j < L; j++) {
+    for (int j = 0; j < L && !found; j++) {
         char x = 'A' + j;
 
         ans.push_back(x);
@@ -52,8 +58,10 @@ signed main() {
     while (cin >> N >> L) {
         if (N == 0 and L == 0)
             break;
+        ans.clear();
         found = false;
-        dfs(0, N, L);
-        cout << ans << '\n';
+        int cnt = 0;
+        dfs(cnt, N, L);
     }
+    return 0;
 }
